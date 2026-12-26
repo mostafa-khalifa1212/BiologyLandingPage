@@ -7,13 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { motion } from "framer-motion";
-import ModalShell, {
-  inputClassName,
-  labelClassName,
-  optionClassName,
-} from "@/components/ModalShell";
-import { springTransition } from "@/lib/motion";
+import Doodle from "@/components/Doodle";
+import ModalShell, { Choices, Field } from "@/components/ModalShell";
 
 type CourseRegisterContextValue = {
   openCourseRegister: () => void;
@@ -66,7 +61,7 @@ const COURSE_OPTIONS = ["AS Biology Cambridge", "A2 Biology Cambridge"] as const
 const SESSION_OPTIONS = ["June 2027", "November 2026"] as const;
 const GRADE_OPTIONS = ["11", "12"] as const;
 const RETAKE_OPTIONS = ["No, First time", "Yes, retake💔"] as const;
-const PREFERENCE_OPTIONS = ["Online", "On Ground (Madinet Nasr)"] as const;
+const PREFERENCE_OPTIONS = ["Online", "On Ground"] as const;
 
 function CourseRegisterModal({ isOpen, onClose }: CourseRegisterModalProps) {
   const [formState, setFormState] = useState<FormState>("idle");
@@ -157,268 +152,39 @@ function CourseRegisterModal({ isOpen, onClose }: CourseRegisterModalProps) {
     }
   };
 
+  const opts = (list: readonly string[]) => list.map((value) => ({ value }));
+
   return (
-    <ModalShell
-      isOpen={isOpen}
-      onClose={handleClose}
-      titleId="course-register-modal-title"
-      maxWidth="lg"
-    >
+    <ModalShell isOpen={isOpen} onClose={handleClose} titleId="course-register-modal-title">
       {formState === "success" ? (
-        <motion.div
-          className="py-4 text-center"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={springTransition}
-        >
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sage/20 text-sage">
-            <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <h2 id="course-register-modal-title" className="font-heading text-2xl font-bold text-ink">
-            Registration Complete!
-          </h2>
-          <p className="mt-3 text-ink-medium">
-            Thank you for registering for the full course. We&apos;ll be in touch
-            shortly with next steps.
-          </p>
-          <motion.button
-            type="button"
-            onClick={handleClose}
-            className="btn-stamp mt-6 w-full px-6 py-3 font-semibold"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            transition={springTransition}
-          >
-            Done
-          </motion.button>
-        </motion.div>
+        <div className="done">
+          <Doodle name="star" size={70} />
+          <h2 id="course-register-modal-title">You’re in.</h2>
+          <p>We’ll be in touch shortly with next steps.</p>
+          <button type="button" className="big" onClick={handleClose}>Done</button>
+        </div>
       ) : (
         <>
-          <h2
-            id="course-register-modal-title"
-            className="font-heading pr-8 text-center text-2xl font-bold text-ink sm:text-3xl"
-          >
-            Register for Full Course
-          </h2>
-          <p className="mb-6 mt-2 text-center text-sm text-ink-muted sm:text-base">
-            Complete the form below to secure your spot in the upcoming session.
-          </p>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <fieldset>
-              <legend className={labelClassName}>Course *</legend>
-              <div className="space-y-2">
-                {COURSE_OPTIONS.map((course) => (
-                  <label key={course} className={optionClassName}>
-                    <input
-                      type="checkbox"
-                      checked={courses.includes(course)}
-                      onChange={() => toggleCourse(course)}
-                      className="h-4 w-4 rounded border-border bg-parchment text-sage focus:ring-sage/30"
-                    />
-                    {course}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className={labelClassName}>Session *</legend>
-              <div className="space-y-2">
-                {SESSION_OPTIONS.map((option) => (
-                  <label key={option} className={optionClassName}>
-                    <input
-                      type="radio"
-                      name="session"
-                      value={option}
-                      checked={session === option}
-                      onChange={() => setSession(option)}
-                      required
-                      className="h-4 w-4 border-border bg-parchment text-sage focus:ring-sage/30"
-                    />
-                    {option}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div>
-              <label htmlFor="studentFullName" className={labelClassName}>
-                Student&apos;s Full Name *
-              </label>
-              <input
-                id="studentFullName"
-                name="studentFullName"
-                type="text"
-                required
-                autoComplete="name"
-                placeholder="Student's full name"
-                className={inputClassName}
-              />
+          <h2 id="course-register-modal-title">Register for the full course</h2>
+          <form onSubmit={handleSubmit} className="form">
+            <Choices legend="Course" type="checkbox" name="course" options={opts(COURSE_OPTIONS)} isOn={(v) => courses.includes(v)} onPick={toggleCourse} />
+            <Choices legend="Where" name="preference" options={opts(PREFERENCE_OPTIONS)} isOn={(v) => preference === v} onPick={setPreference} />
+            <Choices legend="Session" name="session" options={opts(SESSION_OPTIONS)} isOn={(v) => session === v} onPick={setSession} />
+            <Choices legend="Grade" name="grade" options={GRADE_OPTIONS.map((value) => ({ value, label: `Grade ${value}` }))} isOn={(v) => grade === v} onPick={setGrade} />
+            <Choices legend="Retake?" name="retake" options={opts(RETAKE_OPTIONS)} isOn={(v) => retake === v} onPick={setRetake} />
+            <div className="two">
+              <Field id="studentFullName" name="studentFullName" label="Student’s full name" autoComplete="name" />
+              <Field id="school" name="school" label="School" />
+              <Field id="studentPhoneNumber" name="studentPhoneNumber" type="tel" label="Student’s phone" placeholder="+20" autoComplete="tel" />
+              <Field id="parentPhoneNumber" name="parentPhoneNumber" type="tel" label="Parent’s phone" placeholder="+20" />
             </div>
-
-            <div>
-              <label htmlFor="studentPhoneNumber" className={labelClassName}>
-                Student&apos;s Phone Number *
-              </label>
-              <input
-                id="studentPhoneNumber"
-                name="studentPhoneNumber"
-                type="tel"
-                required
-                autoComplete="tel"
-                placeholder="+20 XXX XXX XXXX"
-                className={inputClassName}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="studentEmail" className={labelClassName}>
-                Student&apos;s Email *
-              </label>
-              <input
-                id="studentEmail"
-                name="studentEmail"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="student@example.com"
-                className={inputClassName}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="parentPhoneNumber" className={labelClassName}>
-                Parent&apos;s Phone Number *
-              </label>
-              <input
-                id="parentPhoneNumber"
-                name="parentPhoneNumber"
-                type="tel"
-                required
-                placeholder="+20 XXX XXX XXXX"
-                className={inputClassName}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="school" className={labelClassName}>
-                School *
-              </label>
-              <input
-                id="school"
-                name="school"
-                type="text"
-                required
-                placeholder="Your school name"
-                className={inputClassName}
-              />
-            </div>
-
-            <fieldset>
-              <legend className={labelClassName}>Preference *</legend>
-              <div className="space-y-2">
-                {PREFERENCE_OPTIONS.map((option) => (
-                  <label key={option} className={optionClassName}>
-                    <input
-                      type="radio"
-                      name="preference"
-                      value={option}
-                      checked={preference === option}
-                      onChange={() => setPreference(option)}
-                      required
-                      className="h-4 w-4 border-border bg-parchment text-sage focus:ring-sage/30"
-                    />
-                    {option}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className={labelClassName}>Grade *</legend>
-              <div className="flex gap-3">
-                {GRADE_OPTIONS.map((option) => (
-                  <label key={option} className={`${optionClassName} flex-1 justify-center`}>
-                    <input
-                      type="radio"
-                      name="grade"
-                      value={option}
-                      checked={grade === option}
-                      onChange={() => setGrade(option)}
-                      required
-                      className="h-4 w-4 border-border bg-parchment text-sage focus:ring-sage/30"
-                    />
-                    Grade {option}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend className={labelClassName}>Retake? *</legend>
-              <div className="space-y-2">
-                {RETAKE_OPTIONS.map((option) => (
-                  <label key={option} className={optionClassName}>
-                    <input
-                      type="radio"
-                      name="retake"
-                      value={option}
-                      checked={retake === option}
-                      onChange={() => setRetake(option)}
-                      required
-                      className="h-4 w-4 border-border bg-parchment text-sage focus:ring-sage/30"
-                    />
-                    {option}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <label className="flex cursor-pointer items-start gap-3 pt-1">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-border bg-parchment text-sage focus:ring-sage/30"
-              />
-              <span className="text-sm text-ink-muted">
-                I agree to be contacted about course details, schedules, and
-                updates.
-              </span>
+            <Field id="studentEmail" name="studentEmail" type="email" label="Student’s email" autoComplete="email" />
+            <label className="agree">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>I agree to be contacted about course details, schedules, and updates.</span>
             </label>
-
-            {formState === "error" && (
-              <motion.p
-                className="rounded-[4px] bg-error-bg px-3 py-2 text-sm text-error"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={springTransition}
-              >
-                {errorMessage}
-              </motion.p>
-            )}
-
-            <motion.button
-              type="submit"
-              disabled={!isFormValid || formState === "submitting"}
-              className="btn-stamp w-full px-6 py-3 text-center font-heading font-bold"
-              transition={springTransition}
-            >
-              {formState === "submitting" ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  Submitting...
-                </span>
-              ) : (
-                "Submit Registration"
-              )}
-            </motion.button>
+            {formState === "error" && <p className="err" role="alert">{errorMessage}</p>}
+            <button type="submit" className="big" disabled={!isFormValid || formState === "submitting"}>{formState === "submitting" ? "Sending…" : "Send registration"}</button>
           </form>
         </>
       )}

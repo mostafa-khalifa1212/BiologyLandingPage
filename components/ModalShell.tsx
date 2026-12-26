@@ -1,113 +1,70 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { springTransition } from "@/lib/motion";
-import { useLenis } from "@/components/SmoothScroll";
+import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
-type ModalShellProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  titleId: string;
-  children: ReactNode;
-  maxWidth?: "md" | "lg" | "xl" | "2xl";
-};
+type Props = { isOpen: boolean; onClose: () => void; titleId: string; children: ReactNode };
 
-const maxWidthClass = {
-  md: "max-w-md",
-  lg: "max-w-lg",
-  xl: "max-w-xl",
-  "2xl": "max-w-2xl",
-};
-
-export default function ModalShell({
-  isOpen,
-  onClose,
-  titleId,
-  children,
-  maxWidth = "md",
-}: ModalShellProps) {
-  const lenis = useLenis();
-
+/** A sheet of paper that drops onto the page. Closes with Escape, the × button or a click outside. */
+export default function ModalShell({ isOpen, onClose, titleId, children }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const cb = useRef(onClose);
+  cb.current = onClose;
   useEffect(() => {
-    if (isOpen) {
-      lenis?.stop();
-    } else {
-      lenis?.start();
-    }
-    return () => {
-      lenis?.start();
+    if (!isOpen) return;
+    const root = document.documentElement, was = document.activeElement as HTMLElement | null;
+    const bar = window.innerWidth - root.clientWidth;
+    root.style.overflow = "hidden";
+    if (bar) root.style.paddingRight = `${bar}px`;
+    box.current?.focus({ preventScroll: true });
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return cb.current();
+      if (e.key !== "Tab" || !box.current) return;
+      const f = [...box.current.querySelectorAll<HTMLElement>("a[href],button:not(:disabled),input:not(:disabled)")];
+      if (!f.length) return;
+      const edge = e.shiftKey ? f[0] : f[f.length - 1];
+      if (document.activeElement === edge || document.activeElement === box.current) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
     };
-  }, [isOpen, lenis]);
-
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <motion.button
-            type="button"
-            aria-label="Close modal overlay"
-            className="absolute inset-0 bg-ink/60"
-            onClick={onClose}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          />
-
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            data-lenis-prevent
-            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[90vh] overflow-y-auto rounded-[4px] border-[1.5px] border-ink bg-cream p-6 sm:p-8`}
-            style={{ boxShadow: "5px 5px 0 #1A1A14" }}
-            initial={{ opacity: 0, scale: 0.92, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 24 }}
-            transition={springTransition}
-          >
-            <motion.button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute right-4 top-4 z-10 rounded-[4px] p-1 text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              transition={springTransition}
-            >
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </motion.button>
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    addEventListener("keydown", k);
+    return () => { removeEventListener("keydown", k); root.style.overflow = ""; root.style.paddingRight = ""; was?.focus?.({ preventScroll: true }); };
+  }, [isOpen]);
+  if (!isOpen) return null;
+  return createPortal(
+    <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal paper">
+        <button type="button" className="x" onClick={onClose} aria-label="Close">×</button>
+        <div className="modal-b">{children}</div>
+      </div>
+    </div>,
+    document.body
   );
 }
 
-export const inputClassName =
-  "w-full rounded-[4px] border border-border-strong bg-parchment px-4 py-2.5 text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-sage focus:ring-2 focus:ring-sage/20";
+/** Radio buttons or checkboxes that look like hand-drawn chips. */
+export function Choices({ legend, type = "radio", name, options, isOn, onPick }: {
+  legend: string; type?: "radio" | "checkbox"; name: string;
+  options: readonly { value: string; label?: ReactNode }[]; isOn: (v: string) => boolean; onPick: (v: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="lbl">{legend}</legend>
+      <div className="choices">
+        {options.map((o) => (
+          <label key={o.value} className="choice">
+            <input type={type} name={name} value={o.value} checked={isOn(o.value)} onChange={() => onPick(o.value)} />
+            <span>{o.label ?? o.value}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-export const labelClassName =
-  "mb-1.5 block text-sm font-medium text-ink-medium";
-
-export const optionClassName =
-  "flex cursor-pointer items-center gap-2.5 rounded-[4px] border border-border bg-parchment px-3 py-2.5 text-sm text-ink-medium transition-colors hover:border-ink/30 has-[:checked]:border-sage has-[:checked]:bg-sage-bg";
+export function Field({ id, name, label, type = "text", placeholder, autoComplete }: { id: string; name: string; label: string; type?: string; placeholder?: string; autoComplete?: string }) {
+  return (
+    <div>
+      <label htmlFor={id} className="lbl">{label}</label>
+      <input id={id} name={name} type={type} required placeholder={placeholder} autoComplete={autoComplete} className="field" />
+    </div>
+  );
+}

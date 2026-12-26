@@ -1,33 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, DM_Sans, Caveat } from "next/font/google";
 import { RegisterProvider } from "@/components/RegisterModal";
 import { CourseRegisterProvider } from "@/components/CourseRegisterModal";
-import PromoModalGate from "@/components/PromoModalGate";
-import SmoothScroll from "@/components/SmoothScroll";
+import Motion from "@/components/Motion";
 import "./globals.css";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-caveat",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "AL Biology | Mostafa Khalifa",
   description:
-    "Unlock your A* in AL Biology with comprehensive notes, live classes, and dedicated support from Mostafa Khalifa — 99% student success rate.",
+    "Cambridge AS and A2 Biology with Mostafa Khalifa. On ground in our own classroom, or online. See the results.",
   keywords: [
     "A2 Biology",
     "AL Biology",
@@ -61,16 +41,17 @@ export const metadata: Metadata = {
     "msapplication-TileColor": "#ffffff",
     "msapplication-TileImage": "/ms-icon-144x144.png",
   },
+  metadataBase: new URL("https://mostafakhalifabio.vercel.app"),
   openGraph: {
     title: "AL Biology | Mostafa Khalifa",
     description:
-      "Register for free chapter notes and the June 2027 A2 Biology course.",
+      "Unlock your A* in AL Biology. Register for June 2027.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#fdf8f2", width: "device-width", initialScale: 1,
 };
 
 type RootLayoutProps = {
@@ -79,19 +60,16 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html
-      lang="en"
-      className={`${playfair.variable} ${dmSans.variable} ${caveat.variable}`}
-    >
-      <body className="font-sans">
-        <SmoothScroll>
-          <RegisterProvider>
-            <CourseRegisterProvider>
-              <PromoModalGate />
-              {children}
-            </CourseRegisterProvider>
-          </RegisterProvider>
-        </SmoothScroll>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('mo')" }} />
+        {["caslon-400", "hand", "manrope"].map((f) => <link key={f} rel="preload" as="font" type="font/woff2" crossOrigin="" href={`/fonts/${f}.woff2`} />)}
+      </head>
+      <body>
+        <RegisterProvider>
+          <CourseRegisterProvider>{children}</CourseRegisterProvider>
+        </RegisterProvider>
+        <Motion />
       </body>
     </html>
   );

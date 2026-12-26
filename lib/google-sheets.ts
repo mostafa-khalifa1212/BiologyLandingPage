@@ -202,7 +202,7 @@ const COURSE_OPTIONS = ["AS Biology Cambridge", "A2 Biology Cambridge"] as const
 const SESSION_OPTIONS = ["June 2027", "November 2026"] as const;
 const GRADE_OPTIONS = ["11", "12"] as const;
 const RETAKE_OPTIONS = ["No, First time", "Yes, retake💔"] as const;
-const PREFERENCE_OPTIONS = ["Online", "On Ground (Madinet Nasr)"] as const;
+const PREFERENCE_OPTIONS = ["Online", "On Ground"] as const;
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
