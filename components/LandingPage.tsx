@@ -125,7 +125,7 @@ export default function LandingPage() {
 
         <section className="teach sheet" id="about">
           <SheetBg />
-          <figure className="pic drop" data-in style={v({ "--from": "-16deg", "--r": "-3deg" })}><img src="/photos/teaching.webp" width={800} height={795} alt="Mostafa Khalifa teaching with a large tooth model" loading="lazy" /></figure>
+          <figure className="pic drop" data-in style={v({ "--from": "-16deg", "--r": "-3deg" })}><img src="/photos/mostafa.webp" width={1000} height={750} alt="Mostafa Khalifa" loading="lazy" /></figure>
           <div>
             <p className="kicker">your teacher</p>
             <Words>Mostafa Khalifa</Words>
