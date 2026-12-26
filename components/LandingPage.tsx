@@ -37,6 +37,24 @@ function Chapters({ list, from, onFree }: { list: readonly (readonly [string, st
   );
 }
 
+const GET = ["live classes", "printed 9700 notes", "past papers and mocks", "revision videos"];
+const Tick = ({ i }: { i: number }) => <svg className="tk" viewBox="0 0 40 34" aria-hidden="true" style={v({ "--i": String(i) })}><path pathLength={1} d="M4 19c4 3 7 7 9 12C18 19 26 9 37 3" /></svg>;
+
+/** The offer, written as an exam question that has already been answered and marked. */
+function ExamPaper() {
+  return (
+    <div className="exam" data-in>
+      <span className="tapeb" aria-hidden="true" />
+      <div className="ex-h"><b>Biology</b><span>AS and A2</span><span>June 2027</span></div>
+      <div className="ex-q"><b>1</b><p>State what you get.</p><span aria-hidden="true">[4]</span></div>
+      <ul>{GET.map((t, i) => <li key={t} style={v({ "--i": String(i) })}><span>{t}</span><Tick i={i} /></li>)}</ul>
+      <div className="ex-q"><b>2</b><p>Suggest when to start.</p><span aria-hidden="true">[1]</span></div>
+      <ul><li style={v({ "--i": "4" })}><span>today</span><Tick i={4} /></li></ul>
+      <p className="mark" aria-hidden="true"><span>5/5</span></p>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const { openRegister } = useRegisterModal();
   const { openCourseRegister } = useCourseRegisterModal();
@@ -48,15 +66,17 @@ export default function LandingPage() {
           <SheetBg />
           <div className="hero-t">
             <span className="dash" aria-hidden="true" />
-            <Doodle name="cell" size={98} className="hd1" delay={500} />
-            <Doodle name="scope" size={96} className="hd2" delay={650} />
-            <p className="tagbox ibx" data-in><InkBox />Cambridge AS and A2 Biology</p>
-            <Words as="h1" d={120}>Unlock your <span className="circ">A*</span> <br />in AL Biology.</Words>
-            <p className="hand rise" data-in style={v({ "--d": "520ms" })}>Biology AL is hard yea? Well, not anymore.</p>
-            <div className="ctas rise" data-in style={v({ "--d": "640ms" })}>
-              <button type="button" className="big" onClick={openCourseRegister}>Register for June 2027</button>
-              <button type="button" className="linkish" onClick={() => openRegister("a2")}>or get a free chapter</button>
+            <div className="offer">
+              <p className="tagbox ibx" data-in><InkBox />Cambridge AS and A2 Biology classes</p>
+              <Words as="h1" d={120}>Unlock your <span className="circ">A*</span> <br />in AL Biology.</Words>
+              <p className="what rise" data-in style={v({ "--d": "460ms" })}>Live classes with Mostafa Khalifa, online or in our own classroom.</p>
+              <div className="ctas rise" data-in style={v({ "--d": "580ms" })}>
+                <button type="button" className="big" onClick={openCourseRegister}>Register for June 2027</button>
+                <button type="button" className="linkish" onClick={() => openRegister("a2")}>or get a free chapter</button>
+              </div>
+              <p className="hand rise" data-in style={v({ "--d": "700ms" })}>Biology AL is hard yea? Well, not anymore.</p>
             </div>
+            <ExamPaper />
           </div>
           <div className="won">
             {WON.map(([g, l, s], i) => (

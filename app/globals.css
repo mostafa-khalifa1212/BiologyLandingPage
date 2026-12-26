@@ -197,8 +197,6 @@ label.lbl { display: block; font-weight: 700; margin: 16px 0 7px; }
 .lede { font-size: clamp(17px, 1.35vw, 19px); max-width: 53ch; margin: 22px auto 26px; text-wrap: pretty; }
 .hero-t .ctas { justify-content: center; }
 .statusline { margin: 20px 0 0; font: 400 23px/1.1 var(--hand); letter-spacing: 0.01em; color: var(--soft); min-height: 1.1em; }
-.hero-t > .doodle { position: absolute; }
-.hd1 { left: 18px; top: 20px; rotate: -9deg; } .hd2 { right: 22px; top: 18px; rotate: 11deg; }
 /* ticker */
 .ticker { margin-top: clamp(-10px, 2vw, 40px); overflow: clip; }
 .ticker p { font: 400 25px/1 var(--hand); letter-spacing: 0.01em; text-align: center; margin: 0 0 22px; display: flex; gap: 18px; justify-content: center; align-items: center; }
@@ -243,10 +241,28 @@ label.lbl { display: block; font-weight: 700; margin: 16px 0 7px; }
 .split h2, .teach h2, .film h2, .foot h2, .board-h h2 { font-size: clamp(42px, 6vw, 84px); letter-spacing: -0.05em; }
 .hero .hand { font-size: clamp(25px, 2.5vw, 33px); margin: 18px 0 28px; color: var(--ink); }
 .mid { justify-content: center; }
-@media (max-width: 1080px) { .hd1, .hd2 { width: 70px; height: auto; } }
-@media (max-width: 760px) { .hd1, .hd2 { display: none; } .hero { padding-inline: 20px; } .dash { inset: 0 -2px; } .hero h1 { font-size: clamp(42px, 13vw, 76px); } .hero-t { padding-inline: 6px; } .won small { letter-spacing: -0.02em; } }
+@media (max-width: 760px) { .hero { padding-inline: 20px; } .dash { inset: 0 -2px; } .hero h1 { font-size: clamp(42px, 13vw, 76px); } .hero-t { padding-inline: 6px; } .won small { letter-spacing: -0.02em; } }
 @media (max-width: 480px) { .logo b { font-size: 23px; white-space: nowrap; } .logo { gap: 8px; } .reg { padding-inline: 12px; font-size: 23px; } .top nav { gap: 8px; } }
 @media (max-width: 370px) { .logo b { font-size: 19px; } .logo small { font-size: 15px; } }
+/* the offer, next to a marked exam paper */
+.hero-t { max-width: 1210px; display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr); gap: clamp(26px, 4vw, 66px); align-items: center; text-align: left; padding: clamp(34px, 3.6vw, 54px) clamp(24px, 4vw, 60px); }
+.hero-t .ctas { justify-content: flex-start; } .hero h1 { font-size: clamp(47px, 6.1vw, 92px); }
+.what { font-size: clamp(19px, 1.65vw, 23px); line-height: 1.4; font-weight: 600; max-width: 31ch; margin: 22px 0 26px; text-wrap: balance; } .hero .offer .hand { margin: 24px 0 0; text-wrap: balance; }
+.exam { position: relative; --rt: 2.2deg; background: #fffdf9; color: #14110e; padding: 30px clamp(18px, 2vw, 28px) 62px; box-shadow: var(--lift); rotate: var(--rt); margin: -64px -14px -40px 0; }
+.exam > .tapeb { width: 120px; height: 34px; top: -17px; left: calc(50% - 60px); rotate: -3deg; }
+.ex-h { display: flex; gap: 16px; align-items: baseline; padding-bottom: 12px; border-bottom: 2px solid #14110e; font-size: 14.5px; font-weight: 600; } .ex-h b { font-size: 17px; font-weight: 800; margin-right: auto; }
+.ex-q { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; margin-top: 20px; font-size: 16.5px; line-height: 1.4; } .ex-q p { margin: 0; font-weight: 600; } .ex-q > span { font-weight: 700; }
+.exam ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 28px; } .exam li { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 45px; padding: 0 0 3px; border-bottom: 2px dotted rgba(20, 17, 14, 0.42); font: 400 clamp(25px, 2.05vw, 29px)/1 var(--hand); letter-spacing: 0; }
+.tk { width: 36px; height: 31px; flex: none; overflow: visible; margin-bottom: 1px; } .tk path { fill: none; stroke: var(--or); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; }
+.mark { position: absolute; right: -14px; bottom: -22px; margin: 0; rotate: -7deg; } .mark span { position: relative; display: inline-block; padding: 14px 24px 10px; font: 400 50px/1 var(--hand); color: #d94400; letter-spacing: 0; } .mark span::after { content: ''; position: absolute; inset: -4% -4%; background: url('/art/circle.webp') center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .exam { transition: transform 0.75s var(--spring) 0.25s, opacity 0.3s 0.25s; } .mo .exam:not([data-in='1']) { opacity: 0; transform: translateY(-60px) rotate(9deg); }
+  .exam li > span { transition: clip-path 0.55s linear calc(700ms + var(--i) * 420ms); clip-path: inset(-20% -5% -30% 0); } .mo .exam:not([data-in='1']) li > span { clip-path: inset(-20% 100% -30% 0); }
+  .tk path { transition: stroke-dashoffset 0.28s ease-out calc(3000ms + var(--i) * 170ms); } .mo .exam:not([data-in='1']) .tk path { stroke-dashoffset: 1.1; }
+  .mark { transition: opacity 0.12s 3950ms, scale 0.45s var(--spring) 3950ms; } .mo .exam:not([data-in='1']) .mark { opacity: 0; scale: 1.7; }
+}
+@media (max-width: 960px) { .hero-t { grid-template-columns: minmax(0, 1fr); gap: 50px; text-align: center; justify-items: center; } .hero-t .ctas { justify-content: center; } .what { margin-inline: auto; } .exam { width: min(100%, 460px); margin: 0 0 14px; text-align: left; } .mark { right: 0; } }
+@media (max-width: 760px) { .hero-t { padding: 30px 14px 34px; gap: 44px; } .hero h1 { font-size: clamp(42px, 12.6vw, 76px); } .exam { --rt: 1.2deg; } }
 /* the three results */
 .won { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 34px); max-width: 1080px; margin: clamp(38px, 4.4vw, 62px) auto 0; }
 .won > div { position: relative; padding: clamp(20px, 3vw, 42px) clamp(12px, 2.4vw, 32px) clamp(16px, 2vw, 28px); }
