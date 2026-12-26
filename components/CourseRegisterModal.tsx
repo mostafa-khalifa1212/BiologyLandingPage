@@ -58,7 +58,7 @@ type CourseRegisterModalProps = {
 type FormState = "idle" | "submitting" | "success" | "error";
 
 const COURSE_OPTIONS = ["AS Biology Cambridge", "A2 Biology Cambridge"] as const;
-const SESSION_OPTIONS = ["June 2027", "November 2026"] as const;
+const SESSION_OPTIONS = ["June 2027"] as const;
 const GRADE_OPTIONS = ["11", "12"] as const;
 const RETAKE_OPTIONS = ["No, First time", "Yes, retake💔"] as const;
 const PREFERENCE_OPTIONS = ["Online", "On Ground"] as const;
@@ -68,7 +68,7 @@ function CourseRegisterModal({ isOpen, onClose }: CourseRegisterModalProps) {
   const [errorMessage, setErrorMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [courses, setCourses] = useState<string[]>([]);
-  const [session, setSession] = useState("");
+  const [session, setSession] = useState<string>(SESSION_OPTIONS[0]);
   const [grade, setGrade] = useState("");
   const [retake, setRetake] = useState("");
   const [preference, setPreference] = useState("");
@@ -78,7 +78,7 @@ function CourseRegisterModal({ isOpen, onClose }: CourseRegisterModalProps) {
     setErrorMessage("");
     setConsent(false);
     setCourses([]);
-    setSession("");
+    setSession(SESSION_OPTIONS[0]);
     setGrade("");
     setRetake("");
     setPreference("");
