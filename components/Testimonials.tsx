@@ -8,11 +8,11 @@ type Item = { id: string; name: string; grade?: string; what: string; quote: str
 const ITEMS: Item[] = [
   { id: "marwan", name: "Marwan", grade: "A*", what: "A Level, November 2024", quote: "ALHAMDULLILAH HABSBSHSHYSYDJDNDJXJJD", w: 632, h: 436 },
   { id: "nancy", name: "Nancy", grade: "A", what: "AS Level, June 2026", quote: "الحمد لله انا جيبت A بجد شكرا علي مجهودك معايا", rtl: true, means: "Thank God, I got an A. Really, thank you for all your effort with me.", w: 544, h: 556 },
-  { id: "ruba", name: "Ruba", grade: "A*", what: "IGCSE, June 2025", quote: "Thank you, without the push you gave to me to do better i dont know where i would’ve been now", w: 522, h: 832 },
+  { id: "ruba", name: "Ruba", grade: "A*", what: "IGCSE, June 2025", quote: "Thank you, without the push you gave to me to do better i dont know where i would’ve been now", w: 522, h: 598 },
   { id: "rivan", name: "Rivan", what: "IGCSE, June 2025", quote: "Wallahi ur the one I should thank. Thank u a lot for literally everything", w: 516, h: 856 },
   { id: "mohamed", name: "Mohamed", what: "AS Level", quote: "yaam mn8erak kan zamaly tayeh f p2 bardo yaany teslamly walahy", means: "Man, without you I’d still be lost in Paper 2. Honestly, thank you.", w: 738, h: 516 },
-  { id: "fatima", name: "Fatima", what: "IGCSE, June 2025", quote: "Thank u so much for helping me", w: 562, h: 332 },
-  { id: "rimas", name: "Rimas", grade: "A", what: "IGCSE, June 2025", quote: "A elhamdullah", means: "An A, thank God.", w: 522, h: 556 },
+  { id: "fatima", name: "Fatima", what: "IGCSE, June 2025", quote: "Thank u so much for helping me", w: 562, h: 230 },
+  { id: "rimas", name: "Rimas", grade: "A", what: "IGCSE, June 2025", quote: "A elhamdullah", means: "An A, thank God.", w: 522, h: 400 },
 ];
 
 export default function Testimonials() {
