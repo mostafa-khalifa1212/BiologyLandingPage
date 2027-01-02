@@ -110,7 +110,7 @@ export default function LandingPage() {
           <div className="rooms">
             <figure className="pic drop" data-in style={v({ "--from": "-13deg", "--r": "-2.2deg" })}>
               <span className="tapeb">on ground</span>
-              <img src="/photos/classroom.webp" width={848} height={850} alt="Our private classroom, with a desk and a wall screen" loading="lazy" />
+              <img src="/photos/classroom-live.webp" width={960} height={962} alt="Mostafa Khalifa teaching telomeres and stem cells at the wall screen in our private classroom" loading="lazy" />
               <figcaption>our private classroom</figcaption>
             </figure>
             <figure className="pic drop" data-in style={v({ "--from": "12deg", "--r": "1.8deg", "--d": "160ms" })}>
